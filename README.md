@@ -1,14 +1,18 @@
-# sbpipe - pipe-like character device (LDD final project)
+# sbpipe – pipe-like character device (LDD final project)
 
-## Build
-Ubuntu x86-64 (native):         make KDIR=/path/to/linux-7.0-build
-QEMU ARM64 (cross, tren Ubuntu): make KDIR=~/linux ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
-Ra: sbpipe.ko, sbpipe_nolock.ko, sbpipe_sleeplock.ko (2 ban co y gay loi), sbpipe_test (static).
-KDIR phai la cay kernel DA BUILD, trung cau hinh voi kernel dang chay trong guest.
+Môi trường: máy ảo Ubuntu 26.04.1 (x86-64), kernel 7.0.0-48-generic, 4 CPU.
 
-## Chay (trong guest, root, >= 2 CPU)
-./run_tests.sh                       # ban dung: toan bo test, stress 60s
-MOD=sbpipe_nolock ./run_tests.sh     # ban bo lock: phai co test FAIL
-MOD=sbpipe_sleeplock ./run_tests.sh  # ban ngu khi giu lock: phai co test FAIL
-Log: logs/<module>/ (results.txt, tung test, dmesg_final.txt).
-Tuy chon: STRESS_SECS=10 (stress ngan de debug), CAPACITY=4096 (nen chia het cho 64).
+## Biên dịch
+sudo apt install build-essential linux-headers-$(uname -r)
+make CC=x86_64-linux-gnu-gcc
+Tạo ra: sbpipe.ko, sbpipe_nolock.ko, sbpipe_sleeplock.ko (hai bản cố ý gây lỗi), sbpipe_test.
+
+## Nạp / gỡ thủ công
+sudo insmod sbpipe.ko capacity=4096
+sudo rmmod sbpipe
+
+## Chạy bộ test (cần root)
+sudo ./run_tests.sh                            # bản đúng, stress 60 s
+sudo MOD=sbpipe_nolock ./run_tests.sh          # bản bỏ lock: T16, T18 phải FAIL
+sudo MOD=sbpipe_sleeplock ./run_tests.sh       # bản ngủ khi giữ lock: nhiều test timeout
+Log: logs/<tên module>/ (results.txt, log từng test, dmesg_final.txt).
