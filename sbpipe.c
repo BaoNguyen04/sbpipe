@@ -99,7 +99,8 @@ static struct class *sb_class;
 })
 #endif
 
-static int sbpipe_open(struct inode *inode, struct file *filp) {
+static int sbpipe_open(struct inode *inode, struct file *filp)
+{
 	struct sbpipe_dev *d = &sb_devs[iminor(inode) - MINOR(sb_devt)];
 
 	stream_open(inode, filp);	/* luong tuan tu: lseek -> ESPIPE */
@@ -112,7 +113,8 @@ static int sbpipe_open(struct inode *inode, struct file *filp) {
 	return 0;
 }
 
-static int sbpipe_release(struct inode *inode, struct file *filp) {
+static int sbpipe_release(struct inode *inode, struct file *filp)
+{
 	struct sbpipe_dev *d = filp->private_data;
 
 	SB_LOCK_UNINT(d);
@@ -126,7 +128,9 @@ static int sbpipe_release(struct inode *inode, struct file *filp) {
 	return 0;
 }
 
-static ssize_t sbpipe_read(struct file *filp, char __user *ubuf, size_t len, loff_t *ppos) {
+static ssize_t sbpipe_read(struct file *filp, char __user *ubuf,
+			   size_t len, loff_t *ppos)
+{
 	struct sbpipe_dev *d = filp->private_data;
 	size_t n, first;
 	int ret;
@@ -170,7 +174,9 @@ static ssize_t sbpipe_read(struct file *filp, char __user *ubuf, size_t len, lof
 	return n;
 }
 
-static ssize_t sbpipe_write(struct file *filp, const char __user *ubuf, size_t len, loff_t *ppos) {
+static ssize_t sbpipe_write(struct file *filp, const char __user *ubuf,
+			    size_t len, loff_t *ppos)
+{
 	struct sbpipe_dev *d = filp->private_data;
 	size_t need, space, n, tail, first;
 	int ret;
@@ -211,7 +217,8 @@ static ssize_t sbpipe_write(struct file *filp, const char __user *ubuf, size_t l
 	return n;
 }
 
-static __poll_t sbpipe_poll(struct file *filp, poll_table *wait) {
+static __poll_t sbpipe_poll(struct file *filp, poll_table *wait)
+{
 	struct sbpipe_dev *d = filp->private_data;
 	__poll_t mask = 0;
 
@@ -239,7 +246,8 @@ static const struct file_operations sbpipe_fops = {
 	.poll    = sbpipe_poll,
 };
 
-static int __init sbpipe_init(void) {
+static int __init sbpipe_init(void)
+{
 	int ret, i;
 
 	if (capacity < ATOMIC_MAX || capacity > CAP_MAX) {
@@ -306,7 +314,8 @@ err_bufs:
 	return ret;
 }
 
-static void __exit sbpipe_exit(void) {
+static void __exit sbpipe_exit(void)
+{
 	int i;
 
 	for (i = 0; i < NR_DEVS; i++)

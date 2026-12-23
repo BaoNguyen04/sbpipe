@@ -28,7 +28,8 @@ static void *volatile badptr = (void *)0x10;	/* con tro user khong hop le */
 	printf("  [FAIL] line %d: ", __LINE__); printf(__VA_ARGS__); printf("\n"); return 1; } } while (0)
 
 /* ------------------------------------------------------------ helpers */
-static double now(void) {
+static double now(void)
+{
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return ts.tv_sec + ts.tv_nsec / 1e9;
@@ -37,7 +38,8 @@ static void msleep(int ms) { usleep((useconds_t)ms * 1000); }
 static void W(int fd, const void *b, size_t n) { ssize_t r = write(fd, b, n); (void)r; }
 static void setnb(int fd) { fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK); }
 
-static void drain(const char *dev) {
+static void drain(const char *dev)
+{
 	char b[512];
 	int fd = open(dev, O_RDONLY | O_NONBLOCK);
 	if (fd < 0)
@@ -46,11 +48,13 @@ static void drain(const char *dev) {
 		;
 	close(fd);
 }
-static void pattern(unsigned char *b, size_t n, unsigned seed) {
+static void pattern(unsigned char *b, size_t n, unsigned seed)
+{
 	for (size_t i = 0; i < n; i++)
 		b[i] = (unsigned char)(seed + i * 7 + (i >> 8));
 }
-static ssize_t read_all(int fd, void *buf, size_t n) {
+static ssize_t read_all(int fd, void *buf, size_t n)
+{
 	size_t got = 0;
 	while (got < n) {
 		ssize_t k = read(fd, (char *)buf + got, n - got);
@@ -65,19 +69,22 @@ struct io_arg {
 	int fd; void *buf; size_t len;
 	ssize_t ret; int err; double t0, t1; volatile int done;
 };
-static void *rd_thread(void *p) {
+static void *rd_thread(void *p)
+{
 	struct io_arg *a = p;
 	a->t0 = now(); a->ret = read(a->fd, a->buf, a->len); a->err = errno; a->t1 = now();
 	a->done = 1; return NULL;
 }
-static void *wr_thread(void *p) {
+static void *wr_thread(void *p)
+{
 	struct io_arg *a = p;
 	a->t0 = now(); a->ret = write(a->fd, a->buf, a->len); a->err = errno; a->t1 = now();
 	a->done = 1; return NULL;
 }
 
 /* ------------------------------------------------------------ T01 */
-static int t_lseek_espipe(void) {
+static int t_lseek_espipe(void)
+{
 	int fd = open(DEV0, O_RDWR);
 	CHECK(fd >= 0, "open: %s", strerror(errno));
 	off_t r = lseek(fd, 0, SEEK_SET);
@@ -88,7 +95,8 @@ static int t_lseek_espipe(void) {
 }
 
 /* ------------------------------------------------------------ T02 */
-static int t_read_order(void) {
+static int t_read_order(void)
+{
 	char b[128];
 	drain(DEV0);
 	int w = open(DEV0, O_WRONLY), r = open(DEV0, O_RDONLY);
@@ -107,7 +115,8 @@ static int t_read_order(void) {
 }
 
 /* ------------------------------------------------------------ T03 */
-static int t_read_blocks(void) {
+static int t_read_blocks(void)
+{
 	char buf[16];
 	drain(DEV0);
 	int w = open(DEV0, O_WRONLY), r = open(DEV0, O_RDONLY);
@@ -125,7 +134,8 @@ static int t_read_blocks(void) {
 }
 
 /* ------------------------------------------------------------ T04 */
-static int t_read_eof(void) {
+static int t_read_eof(void)
+{
 	char b[16];
 	drain(DEV0);
 	/* a) reader dang ngu, writer cuoi dong lai -> reader duoc danh thuc, tra 0 */
@@ -151,7 +161,8 @@ static int t_read_eof(void) {
 }
 
 /* ------------------------------------------------------------ T05 */
-static int t_write_partial(void) {
+static int t_write_partial(void)
+{
 	CHECK(cap >= 128, "can capacity >= 128");
 	unsigned char *big = malloc(cap + 100), *rb = malloc(cap + 100);
 	pattern(big, cap + 100, 3);
@@ -172,7 +183,8 @@ static int t_write_partial(void) {
 }
 
 /* ------------------------------------------------------------ T06 */
-static int t_write_blocks(void) {
+static int t_write_blocks(void)
+{
 	CHECK(cap >= 128, "can capacity >= 128");
 	unsigned char *big = malloc(cap), *rb = malloc(cap);
 	pattern(big, cap, 5);
@@ -207,7 +219,8 @@ static int t_write_blocks(void) {
 }
 
 /* ------------------------------------------------------------ T07, T08 */
-static int t_nb_read(void) {
+static int t_nb_read(void)
+{
 	char b[8];
 	drain(DEV0);
 	int w = open(DEV0, O_WRONLY), r = open(DEV0, O_RDONLY | O_NONBLOCK);
@@ -218,7 +231,8 @@ static int t_nb_read(void) {
 	CHECK(now() - t < 0.1, "read O_NONBLOCK bi cho");
 	return 0;
 }
-static int t_nb_write(void) {
+static int t_nb_write(void)
+{
 	CHECK(cap >= 128, "can capacity >= 128");
 	unsigned char *big = malloc(cap);
 	pattern(big, cap, 1);
@@ -237,22 +251,22 @@ static int t_nb_write(void) {
 
 /* ------------------------------------------------------------ T09, T10 */
 static volatile sig_atomic_t sig_cnt;
-static void on_alrm(int s) { 
-	(void)s; 
-	sig_cnt++; 
-}
-static void install(int flags) {
+static void on_alrm(int s) { (void)s; sig_cnt++; }
+static void install(int flags)
+{
 	struct sigaction sa;
 	memset(&sa, 0, sizeof sa);
 	sa.sa_handler = on_alrm; sigemptyset(&sa.sa_mask); sa.sa_flags = flags;
 	sigaction(SIGALRM, &sa, NULL);
 }
-static void arm(int ms) {
+static void arm(int ms)
+{
 	struct itimerval it = { { 0, 0 }, { ms / 1000, (ms % 1000) * 1000 } };
 	setitimer(ITIMER_REAL, &it, NULL);
 }
 struct helper { int fd; int do_write; int delay_ms; };
-static void *helper_thread(void *p) {
+static void *helper_thread(void *p)
+{
 	struct helper *h = p;
 	char b[256];
 	msleep(h->delay_ms);
@@ -260,7 +274,8 @@ static void *helper_thread(void *p) {
 	else { ssize_t r = read(h->fd, b, 100); (void)r; }
 	return NULL;
 }
-static pthread_t start_helper(struct helper *h)	{ /* helper chan SIGALRM de signal toi main */
+static pthread_t start_helper(struct helper *h)	/* helper chan SIGALRM de signal toi main */
+{
 	sigset_t s, old; pthread_t t;
 	sigemptyset(&s); sigaddset(&s, SIGALRM);
 	pthread_sigmask(SIG_BLOCK, &s, &old);
@@ -269,7 +284,8 @@ static pthread_t start_helper(struct helper *h)	{ /* helper chan SIGALRM de sign
 	return t;
 }
 
-static int t_signal_read(void) {
+static int t_signal_read(void)
+{
 	char b[16];
 	drain(DEV0);
 	int w = open(DEV0, O_WRONLY), r = open(DEV0, O_RDONLY), w2 = open(DEV0, O_WRONLY);
@@ -291,7 +307,8 @@ static int t_signal_read(void) {
 	pthread_join(th, NULL);
 	return 0;
 }
-static int t_signal_write(void) {
+static int t_signal_write(void)
+{
 	CHECK(cap >= 128, "can capacity >= 128");
 	unsigned char *big = malloc(cap), rb[256];
 	pattern(big, cap, 2);
@@ -316,14 +333,16 @@ static int t_signal_write(void) {
 }
 
 /* ------------------------------------------------------------ T11, T12 */
-static unsigned char *two_pages(void) {	/* trang 1 hop le, trang 2 PROT_NONE */
+static unsigned char *two_pages(void)	/* trang 1 hop le, trang 2 PROT_NONE */
+{
 	unsigned char *p = mmap(NULL, 8192, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	if (p == MAP_FAILED) return NULL;
 	memset(p, 0x5a, 4096);
 	mprotect(p + 4096, 4096, PROT_NONE);
 	return p;
 }
-static int t_efault_read(void) {
+static int t_efault_read(void)
+{
 	char b[300]; unsigned char src[200], *p = two_pages();
 	CHECK(p, "mmap");
 	drain(DEV0);
@@ -343,7 +362,8 @@ static int t_efault_read(void) {
 	CHECK(n == (ssize_t)sizeof src && !memcmp(b, src, sizeof src), "du lieu bi mat/doi sau EFAULT (n=%zd)", n);
 	return 0;
 }
-static int t_efault_write(void) {
+static int t_efault_write(void)
+{
 	char b[16]; unsigned char *p = two_pages();
 	unsigned char *big = malloc(cap);
 	CHECK(p, "mmap");
@@ -364,12 +384,14 @@ static int t_efault_write(void) {
 }
 
 /* ------------------------------------------------------------ T13, T14 */
-static short pollone(int fd, short ev) {
+static short pollone(int fd, short ev)
+{
 	struct pollfd pf = { fd, ev, 0 };
 	poll(&pf, 1, 0);
 	return pf.revents;
 }
-static int t_poll_state(void) {
+static int t_poll_state(void)
+{
 	CHECK(cap >= 128, "can capacity >= 128");
 	unsigned char *big = malloc(cap), rb[512];
 	pattern(big, cap, 6);
@@ -389,14 +411,16 @@ static int t_poll_state(void) {
 	return 0;
 }
 struct poll_arg { int fd; short ev; int timeout; int ret; short rev; double dt; };
-static void *poll_thread(void *p) {
+static void *poll_thread(void *p)
+{
 	struct poll_arg *a = p;
 	struct pollfd pf = { a->fd, a->ev, 0 };
 	double t = now();
 	a->ret = poll(&pf, 1, a->timeout); a->rev = pf.revents; a->dt = now() - t;
 	return NULL;
 }
-static int t_poll_wakeup(void) {
+static int t_poll_wakeup(void)
+{
 	unsigned char *big = malloc(cap), rb[512];
 	pattern(big, cap, 8);
 	drain(DEV0);
@@ -425,7 +449,8 @@ static int t_poll_wakeup(void) {
 }
 
 /* ------------------------------------------------------------ T15 */
-static int t_independent(void) {
+static int t_independent(void)
+{
 	unsigned char *big = malloc(cap); char b[16];
 	pattern(big, cap, 7);
 	drain(DEV0); drain(DEV1);
@@ -450,7 +475,8 @@ static int t_independent(void) {
 static volatile int stop_flag;
 struct wctx { int fd, wid, err; uint64_t n, bytes; };
 
-static void *wB(void *p) {
+static void *wB(void *p)
+{
 	struct wctx *c = p;
 	uint32_t x = 0x9e3779b9u * (uint32_t)(c->wid + 1);
 	unsigned char rec[64];
@@ -466,7 +492,8 @@ static void *wB(void *p) {
 	return NULL;
 }
 struct rB { int fd; uint64_t recs[NW], bytes[NW]; uint64_t bad; };
-static void *rB_thread(void *p) {
+static void *rB_thread(void *p)
+{
 	struct rB *c = p;
 	unsigned char buf[256];
 	uint32_t x = 12345;
@@ -496,7 +523,8 @@ static void *rB_thread(void *p) {
 	}
 	return NULL;
 }
-static int t_atomic_mixed(void) {
+static int t_atomic_mixed(void)
+{
 	const char *e = getenv("STRESS_B_SECS");
 	int secs = e ? atoi(e) : 5;
 	struct wctx wc[NW]; struct rB rc; pthread_t wt[NW], rt;
@@ -531,11 +559,13 @@ static int t_atomic_mixed(void) {
 /* ------------------------------------------------------------ T18: stress 4 ghi + 4 doc */
 #define MAXSEQ (1ULL << 25)
 struct rec { uint32_t magic, wid; uint64_t seq; uint8_t pad[48]; };	/* 64 byte */
-static void rec_fill(struct rec *r, uint32_t wid, uint64_t seq) {
+static void rec_fill(struct rec *r, uint32_t wid, uint64_t seq)
+{
 	r->magic = 0x53425031; r->wid = wid; r->seq = seq;
 	for (int i = 0; i < 48; i++) r->pad[i] = (uint8_t)(wid * 37 + seq * 131 + (uint64_t)i * 17 + 0xA5);
 }
-static int rec_ok(const struct rec *r) {
+static int rec_ok(const struct rec *r)
+{
 	if (r->magic != 0x53425031) return 0;
 	for (int i = 0; i < 48; i++)
 		if (r->pad[i] != (uint8_t)(r->wid * 37 + r->seq * 131 + (uint64_t)i * 17 + 0xA5)) return 0;
@@ -545,7 +575,8 @@ static uint64_t *seen[NW];
 static unsigned long dup_cnt, bad_cnt, short_cnt;
 struct rA { int fd, err; uint64_t n; };
 
-static void *wA(void *p) {
+static void *wA(void *p)
+{
 	struct wctx *c = p; struct rec r; uint64_t seq = 0;
 	while (!stop_flag && seq < MAXSEQ) {
 		rec_fill(&r, (uint32_t)c->wid, seq);
@@ -556,7 +587,8 @@ static void *wA(void *p) {
 	c->n = seq;
 	return NULL;
 }
-static void *rA_thread(void *p) {
+static void *rA_thread(void *p)
+{
 	struct rA *c = p; struct rec r;
 	for (;;) {
 		ssize_t k = read(c->fd, &r, sizeof r);
@@ -571,7 +603,8 @@ static void *rA_thread(void *p) {
 	}
 	return NULL;
 }
-static int t_stress(void) {
+static int t_stress(void)
+{
 	const char *e = getenv("STRESS_SECS");
 	int secs = e ? atoi(e) : 60;
 	struct wctx wc[NW]; struct rA rc[NR]; pthread_t wt[NW], rt[NR]; int wfd[NW];
@@ -627,7 +660,8 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "stress", t_stress },
 };
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
 	const char *c = getenv("SBPIPE_CAP");
 	if (c) cap = (unsigned)atoi(c);
 	if (argc < 2) { fprintf(stderr, "usage: %s <test>\n", argv[0]); return 2; }
