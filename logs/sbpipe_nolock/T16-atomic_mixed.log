@@ -1,0 +1,7 @@
+  writer 0: ghi 9114489 rec/305385291 B, doc 6692151 rec/228188368 B
+  writer 1: ghi 9712183 rec/325372867 B, doc 4614128 rec/132125260 B
+  writer 2: ghi 9443134 rec/316260909 B, doc 2998351 rec/92641680 B
+  writer 3: ghi 9068370 rec/303755975 B, doc 8634277 rec/283747182 B
+  records=37338176 parse_errors=474527647
+  [FAIL] line 555: record bi tron/mat (write <=64 byte khong nguyen khoi)
+FAIL atomic_mixed

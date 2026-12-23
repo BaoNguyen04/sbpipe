@@ -1,0 +1,3 @@
+  4 writers, 4 readers, 60.0s: written=111894402 read=111894402 (1864745 rec/s)
+  missing=0 duplicated=0 corrupted=0 short_reads=0 write_err=0 read_err=0
+PASS stress

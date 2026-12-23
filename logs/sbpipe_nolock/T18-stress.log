@@ -1,0 +1,4 @@
+  4 writers, 4 readers, 22.2s: written=109920390 read=109830300 (4958878 rec/s)
+  missing=50866239 duplicated=50776149 corrupted=11964 short_reads=0 write_err=0 read_err=0
+  [FAIL] line 642: byte/record bi MAT
+FAIL stress

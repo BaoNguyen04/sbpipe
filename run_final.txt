@@ -1,0 +1,21 @@
+== sbpipe tests: MOD=sbpipe capacity=4096 kernel=7.0.0-48-generic cpus=4 ==
+T01  lseek_espipe   PASS
+T02  read_order     PASS
+T03  read_blocks    PASS
+T04  read_eof       PASS
+T05  write_partial  PASS
+T06  write_blocks   PASS
+T07  nb_read        PASS
+T08  nb_write       PASS
+T09  signal_read    PASS
+T10  signal_write   PASS
+T11  efault_read    PASS
+T12  efault_write   PASS
+T13  poll_state     PASS
+T14  poll_wakeup    PASS
+T15  independent    PASS
+T16  atomic_mixed   PASS
+T18  stress         PASS
+T17  rmmod          PASS
+T19  dmesg_clean    PASS
+== 0 test khong dat ==
